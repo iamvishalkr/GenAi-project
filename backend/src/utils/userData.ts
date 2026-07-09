@@ -1,4 +1,4 @@
-import { userDataType } from "../types";
+import { userDataType } from "../types.js";
 
 export const HiteshData: userDataType = {
   userName: "Hitesh Choudhary",

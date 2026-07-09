@@ -1,6 +1,6 @@
 import OpenAI from "openai";
-import { HiteshData, PiyushData } from "./userData";
-import { logger } from "./log";
+import { HiteshData, PiyushData } from "./userData.js";
+import { logger } from "./log.js";
 
 const ytApiKey = process.env.YT_API_KEY;
 

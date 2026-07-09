@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { Message } from "./types";
+import { Message } from "./types.js";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 

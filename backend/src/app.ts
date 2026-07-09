@@ -7,8 +7,8 @@ const corsOptions = {
 };
 
 // ROUTE_IMPORTS_START
-import chatRoutes from "./routes/chat.route";
-import { rateLimit } from "./middleware";
+import chatRoutes from "./routes/chat.route.js";
+import { rateLimit } from "./middleware.js";
 // ROUTE_IMPORTS_END
 
 // Initialize Express app

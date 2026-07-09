@@ -1,13 +1,13 @@
 import { Request, Response } from "express";
-import { Message } from "../types";
+import { Message } from "../types.js";
 import { OpenAI } from "openai";
-import { getSystemPrompt } from "../utils/system_prompt";
-import { HiteshData, PiyushData } from "../utils/userData";
+import { getSystemPrompt } from "../utils/system_prompt.js";
+import { HiteshData, PiyushData } from "../utils/userData.js";
 import z from "zod";
-import { handleToolCall, tools } from "../utils/toolCall";
-import { logger } from "../utils/log";
+import { handleToolCall, tools } from "../utils/toolCall.js";
+import { logger } from "../utils/log.js";
 import { zodResponseFormat } from "openai/helpers/zod";
-import { AIconfig } from "../config";
+import { AIconfig } from "../config.js";
 
 type RequestBody = {
   username: string;
