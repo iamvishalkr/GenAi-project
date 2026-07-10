@@ -1,6 +1,7 @@
 import { type Message } from ".././types";
 import { useEffect, useRef, useState } from "react";
 import MessageBox from "./MessageBox";
+import { useStore } from "../zustand/store";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
 
@@ -21,6 +22,7 @@ export function ChatScreen({
   deleteMessages: (id: number) => void;
   starterMsg: string;
 }) {
+    const {connected} = useStore()
   const [inputValue, setInputValue] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [errBox, setErrorBox] = useState("");
@@ -340,6 +342,7 @@ export function ChatScreen({
           className="flex-1 bg-white dark:bg-[#2a3942] text-foreground rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary border border-border-color"
         />
         <button
+        disabled={!connected}
           type="submit"
           className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer"
         >

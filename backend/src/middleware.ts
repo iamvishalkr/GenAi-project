@@ -1,16 +1,10 @@
 import { Request, Response, NextFunction } from "express";
-import { Message } from "./types.js";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 
-type RequestBody = {
-  userName: string;
-  messages: Message[];
-};
-
-// 8 REQ PER MIN
+// 8 REQ PER 2 MIN
 const MAX_REQ = 8;
-const WINDOW_LIMIT = "60 s";
+const WINDOW_LIMIT = "120 s";
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -38,7 +32,6 @@ export const rateLimit = async (
   if (!ip || (ip && typeof ip !== "string")) {
     return res.status(401).json({ error: `cannot find ip`, ip: ip });
   }
-  console.log({ ip });
   const { success, limit, reset, remaining } = await ratelimit.limit(ip);
   const headers = {
     "X-RateLimit-Limit": limit.toString(),
@@ -46,8 +39,8 @@ export const rateLimit = async (
     "X-RateLimit-Reset": reset.toString(),
   };
 
+  res.set(headers);
   if (!success) {
-    res.set(headers);
     return res.status(429).json({ error: "Too Many Requests" }); // Stop execution here
   }
   next();

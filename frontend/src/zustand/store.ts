@@ -5,6 +5,8 @@ import { create } from "zustand";
 interface StoreState {
   hasHydrated: boolean;
   setHasHydrated: (data: boolean) => void;
+  connected: boolean | null;
+  setConnected: (data: boolean| null) => void;
   currentPage: number;
   hiteshMsgs: Message[];
   piyushMsgs: Message[];
@@ -22,6 +24,8 @@ export const useStore = create<StoreState>()(
     (set) => ({
       hasHydrated: false,
       setHasHydrated: (status) => set({ hasHydrated: status }),
+      connected: null,
+      setConnected: (status) => set({ connected: status }),
       currentPage: 0,
       hiteshMsgs: [],
       piyushMsgs: [],
