@@ -2,6 +2,8 @@ import { type Message } from ".././types";
 import { useEffect, useRef, useState } from "react";
 import MessageBox from "./MessageBox";
 import { useStore } from "../zustand/store";
+import { BrushCleaning, Play } from "lucide-react";
+import GitSvg from "./GitSvg";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
 
@@ -12,20 +14,19 @@ export function ChatScreen({
   addMessages,
   starterMsg,
   updateMessages,
-  deleteMessages,
+  avatar,
 }: {
   Name: string;
   username: string;
   messages: Message[];
   addMessages: (msg: Message) => void;
-  updateMessages: (id: number, newContent: string) => void;
-  deleteMessages: (id: number) => void;
+  updateMessages: (id: string, newContent: Partial<Message>) => void;
+  avatar: string;
   starterMsg: string;
 }) {
-    const {connected} = useStore()
+  const { connected } = useStore();
   const [inputValue, setInputValue] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [errBox, setErrorBox] = useState("");
 
   // Auto-scroll to bottom of messages
   useEffect(() => {
@@ -34,191 +35,92 @@ export function ChatScreen({
 
   const handleSendMessage = async (e: React.SubmitEvent) => {
     e.preventDefault();
-    if (!inputValue.trim()) return;
 
-    const copyMsgs = [...messages];
-    // new user msg:
-    const newMessage: Message = {
-      id: Date.now(),
-      content: inputValue,
-      role: "user",
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
+    const text = inputValue.trim();
+    if (!text) return;
 
-    setErrorBox("");
-    addMessages(newMessage);
-
-    // then wait for a sec
-    await new Promise((res, _rej) => {
-      setTimeout(() => {
-        res("done");
-      }, 500);
-    });
-
-    // add ai empty typing response:
-    const new_id = Date.now();
-    const aiResponse: Message = {
-      id: new_id,
-      content: "Typing...",
-      role: "assistant",
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-    addMessages(aiResponse);
     setInputValue("");
+
+    // user message
+    const userMessage: Message = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: text,
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      status: "complete",
+    };
+
+    addMessages(userMessage);
+
+    const assistantId = crypto.randomUUID();
+
+    const assistantMessage: Message = {
+      id: assistantId,
+      role: "assistant",
+      content: "",
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      status: "pending",
+    };
+
+    addMessages(assistantMessage);
 
     try {
       const res = await fetch(`${backendUrl}/api/chat`, {
-        method: "post",
-        body: JSON.stringify({
-          username,
-          messages: [...copyMsgs, newMessage],
-        }),
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        body: JSON.stringify({
+          username,
+          // only completed messages become history
+          messages: [...messages, userMessage]
+            .filter((m) => m.status === "complete")
+            .map(({ role, content }) => ({
+              role,
+              content,
+            })),
+        }),
       });
 
       if (!res.ok) {
-        // check rate limit:
         if (res.status === 429) {
-          throw new Error("RATE LIMIT!! try again in a min");
-        } else {
-          throw new Error("Went Offline!! try again after sometime");
+          throw new Error("Rate limit reached. Try again in a minute.");
         }
+        throw new Error("Server unavailable.");
       }
 
-      if (!res.body) {
-        // set error msg
-        throw new Error("NOT FOUND");
-      }
-
-      const resData = await res.json();
-
-      const { success, data, error } = resData;
+      const { success, data, error } = await res.json();
       if (!success || !data) {
         throw new Error(error);
       }
 
-      const { content } = data;
-      updateMessages(new_id, content);
+      updateMessages(assistantId, {
+        content: data.content,
+        status: "complete",
+      });
     } catch (error) {
-      setErrorBox((error as Error).message);
-      // also delete typing... stale msg:
-      deleteMessages(new_id);
+      updateMessages(assistantId, {
+        content: (error as Error).message,
+        status: "error",
+      });
     }
   };
-
-  //   const handleSendMessage = async (e: React.SubmitEvent) => {
-  //     e.preventDefault();
-  //     if (!inputValue.trim()) return;
-
-  //     const copyMsgs = [...messages];
-  //     // new user msg:
-  //     const newMessage: Message = {
-  //       id: Date.now(),
-  //       content: inputValue,
-  //       role: "user",
-  //       timestamp: new Date().toLocaleTimeString([], {
-  //         hour: "2-digit",
-  //         minute: "2-digit",
-  //       }),
-  //     };
-
-  //     setErrorBox("");
-  //     addMessages(newMessage);
-
-  //     // then wait for a sec
-  //     await new Promise((res, _rej) => {
-  //       setTimeout(() => {
-  //         res("done");
-  //       }, 500);
-  //     });
-
-  //     // add ai empty typing response:
-  //     const new_id = Date.now();
-  //     const aiResponse: Message = {
-  //       id: new_id,
-  //       content: "Typing...",
-  //       role: "assistant",
-  //       timestamp: new Date().toLocaleTimeString([], {
-  //         hour: "2-digit",
-  //         minute: "2-digit",
-  //       }),
-  //     };
-  //     addMessages(aiResponse);
-  //     setInputValue("");
-
-  //     try {
-  //       const res = await fetch("/api/chat", {
-  //         method: "POST",
-  //         // body: JSON.stringify({ messages }),
-  //         body: JSON.stringify({
-  //           username,
-  //           messages: [...copyMsgs, newMessage],
-  //         }),
-  //       });
-  //       if (!res.ok) {
-  //         // check rate limit:
-  //         if (res.status === 429) {
-  //           throw new Error("RATE LIMIT!! try again in a min");
-  //         } else {
-  //           throw new Error("Went Offline!! try again after sometime");
-  //         }
-  //       }
-  //       if (!res.body) {
-  //         // set error msg
-  //         throw new Error("NOT FOUND");
-  //       }
-  //       const reader = res.body!.getReader();
-  //       const decoder = new TextDecoder();
-
-  //       let buffer = "";
-  //       while (true) {
-  //         const { done, value } = await reader.read();
-  //         if (done) break;
-  //         buffer += decoder.decode(value, { stream: true });
-
-  //         const parts = buffer.split("\n\n");
-  //         buffer = parts.pop() || "";
-
-  //         for (const part of parts) {
-  //           if (!part.startsWith("data: ")) continue;
-  //           const { event, data } = JSON.parse(part.slice(6));
-
-  //           if (event === "token") updateMessages(new_id, { content: data });
-  //           if (event === "tool_start") setToolCallView(data.name); //showToolIndicator(data.name);
-  //           if (event === "tool_end") setToolCallView(""); //hideToolIndicator(data.name);
-  //           if (event === "done")
-  //             updateMessages(new_id, { content: data.content });
-  //           if (event === "error") setErrorBox(data.message);
-  //         }
-  //       }
-
-  //       //   const resData = await res.json();
-
-  //       //   const { content } = resData;
-  //       //   updateMessages(new_id, content);
-  //     } catch (error) {
-  //       setErrorBox((error as Error).message);
-  //       // also delete typing... stale msg:
-  //       deleteMessages(new_id);
-  //     }
-  //   };
 
   return (
     <div className="flex flex-col h-full bg-[#efeae2] dark:bg-[#0b141a]">
       {/* Active Chat Header */}
       <div className="h-14 bg-secondary-bg border-b border-border-color flex items-center px-4 justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground font-bold flex items-center justify-center shadow-sm">
-            {Name[0]}
-          </div>
+          <div
+            style={{ backgroundImage: `url(${avatar})` }}
+            className="w-10 h-10 rounded-full bg-primary_ bg-cover bg-center text-primary-foreground font-bold flex items-center justify-center shadow-sm"
+          ></div>
           <div>
             <h2 className="font-semibold text-sm text-foreground">{Name}</h2>
             <p className="text-[11px] text-gray-500 dark:text-gray-400">
@@ -227,37 +129,39 @@ export function ChatScreen({
           </div>
         </div>
         <div className="flex items-center gap-4 text-gray-600 dark:text-gray-300">
-          <button className="hover:bg-black/5 dark:hover:bg-white/5 p-2 rounded-full cursor-pointer">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="w-5 h-5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"
-              />
-            </svg>
+          <span>Tools:</span>
+          <button
+            className="_hover_:bg-black/5 dark:_hover_:bg-white/5 p-2 rounded-full bg-primary"
+            title="Github"
+          >
+            <GitSvg />
           </button>
-          <button className="hover:bg-black/5 dark:hover:bg-white/5 p-2 rounded-full cursor-pointer">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="w-5 h-5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-2.824-1.802-5.122-4.1-6.924-6.924l1.293-.97a1.242 1.242 0 0 0 .417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"
-              />
-            </svg>
+          <button
+            className="_hover_:bg-black/5 dark:_hover_:bg-white/5 p-2 rounded-full bg-primary"
+            title="Youtube"
+          >
+            <Play className="w-5 h-5 text-gray-500_ text-white" />
+          </button>
+          <button
+            className="hover:bg-black/5 dark:hover:bg-white/5 p-2 rounded-full cursor-pointer"
+            title="cleanup"
+            onClick={() => {
+              if (confirm("Are you sure to clear chats?")) {
+                const st = sessionStorage.getItem("app-session-storage");
+                if (!st) {
+                  return;
+                }
+                const sav = JSON.parse(st);
+                sav.state.hiteshMsgs = [];
+                sessionStorage.setItem(
+                  "app-session-storage",
+                  JSON.stringify(sav)
+                );
+                window.location.reload();
+              }
+            }}
+          >
+            <BrushCleaning className="w-5 h-5 text-gray-500" />
           </button>
         </div>
       </div>
@@ -269,25 +173,14 @@ export function ChatScreen({
           msg={{
             content: starterMsg,
             role: "assistant",
-            id: 0,
+            id: "0",
             timestamp: "",
+            status: "complete",
           }}
         />
         {messages.map((msg) => (
           <MessageBox key={msg.id} msg={msg} />
         ))}
-        {errBox && (
-          <div className={`flex justify-start`}>
-            <div
-              className={`max-w-[70%] rounded-lg px-3 py-2 text-sm shadow-sm relative pr-12 pb-4 bg-white dark:bg-[#202c33] text-foreground rounded-tl-none`}
-            >
-              <p className="wrap-break-words text-amber-800">{errBox}</p>
-              <span className="text-[9px] text-gray-500 dark:text-gray-400 absolute bottom-1 right-2">
-                {" "}
-              </span>
-            </div>
-          </div>
-        )}
         <div ref={messagesEndRef} />
       </div>
 
@@ -342,9 +235,9 @@ export function ChatScreen({
           className="flex-1 bg-white dark:bg-[#2a3942] text-foreground rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary border border-border-color"
         />
         <button
-        disabled={!connected}
+          disabled={!connected}
           type="submit"
-          className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer"
+          className="bg-primary disabled:bg-primary/50 hover:bg-primary/90 text-primary-foreground font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer"
         >
           Send
         </button>

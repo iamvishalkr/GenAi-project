@@ -15,11 +15,11 @@ const Navbar = () => {
       });
       if (!res.ok) {
         setConnected(false);
-      }else{
-        setConnected(true)
+      } else {
+        setConnected(true);
       }
     } catch (error) {
-        setConnected(false);
+      setConnected(false);
     }
   };
   useEffect(() => {
@@ -35,12 +35,24 @@ const Navbar = () => {
       </div>{" "}
       <h1 className="text-xl font-semibold">Teachat</h1>
       <div className="flex-1"></div>
-      <div>
-        {connected === null && <Loader2 className="h-4 w-4 animate-spin" />}
-        {connected === false && <div className="flex items-center gap-2 text-sm"><GlobeX  className="h-5 w-5"/>Failed to connect!</div>}
-        {connected === true && <div><CheckCircle2 className="h-4 w-4" /></div>}
-        
-        </div>
+      <div className="flex items-center gap-1 text-sm">
+        {connected === null && (
+          <>
+            <span>Connecting Backend</span>{" "}
+            <Loader2 className="h-4 w-4 animate-spin" />
+          </>
+        )}
+        {connected === false && (
+          <>
+            <span>Failed to Connect</span> <GlobeX className="h-5 w-5" />
+          </>
+        )}
+        {connected === true && (
+          <>
+            <span>Connected</span> <CheckCircle2 className="h-4 w-4" />
+          </>
+        )}
+      </div>
     </nav>
   );
 };

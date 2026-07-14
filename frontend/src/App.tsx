@@ -1,21 +1,27 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import ErrorBoundary from "./ErrorBoundry";
-import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
 import Layout from "./Layout";
+import HomePage from "./pages/HomePage";
 
 const App: React.FC = () => {
   return (
     <>
-      <ErrorBoundary>
-        <BrowserRouter>
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Home />} />
-            </Routes>
-          </Layout>
-        </BrowserRouter>
-      </ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <>
+                <Layout>
+                  <Dashboard />
+                </Layout>
+              </>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
     </>
   );
 };

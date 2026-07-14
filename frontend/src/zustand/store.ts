@@ -6,17 +6,17 @@ interface StoreState {
   hasHydrated: boolean;
   setHasHydrated: (data: boolean) => void;
   connected: boolean | null;
-  setConnected: (data: boolean| null) => void;
+  setConnected: (data: boolean | null) => void;
   currentPage: number;
   hiteshMsgs: Message[];
   piyushMsgs: Message[];
   setCurrentPage: (index: number) => void;
   addHiteshMsgs: (msg: Message) => void;
   addPiyushhMsgs: (msg: Message) => void;
-  updateHiteshMsgs: (id: number, content: string) => void;
-  updatePiyushhMsgs: (id: number, content: string) => void;
-  deleteHiteshMsgs: (id: number) => void;
-  deletePiyushhMsgs: (id: number) => void;
+  updateHiteshMsgs: (id: string, content: Partial<Message>) => void;
+  updatePiyushhMsgs: (id: string, content: Partial<Message>) => void;
+  deleteHiteshMsgs: (id: string) => void;
+  deletePiyushhMsgs: (id: string) => void;
 }
 
 export const useStore = create<StoreState>()(
@@ -26,7 +26,7 @@ export const useStore = create<StoreState>()(
       setHasHydrated: (status) => set({ hasHydrated: status }),
       connected: null,
       setConnected: (status) => set({ connected: status }),
-      currentPage: 0,
+      currentPage: 1,
       hiteshMsgs: [],
       piyushMsgs: [],
       setCurrentPage: (index) => set({ currentPage: index }),
@@ -42,52 +42,17 @@ export const useStore = create<StoreState>()(
         set((state) => ({
           piyushMsgs: state.hiteshMsgs.filter((f) => f.id !== id),
         })),
-      updateHiteshMsgs: (targetId, newContent) =>
+      updateHiteshMsgs: (id, data) =>
         set((state) => ({
-          hiteshMsgs: state.hiteshMsgs.map((m) => {
-            if (m.id === targetId) {
-              //   return {
-              //     ...m,
-              //     ...newContent,
-              //     content: m.content + newContent.content || "",
-              //     timestamp: new Date().toLocaleTimeString([], {
-              //       hour: "2-digit",
-              //       minute: "2-digit",
-              //     }),
-              //   };
-              return {
-                ...m,
-                content:
-                  m.content === "Typing..."
-                    ? newContent
-                    : m.content + newContent,
-                timestamp: new Date().toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }),
-              };
-            }
-            return m;
-          }),
+          hiteshMsgs: state.hiteshMsgs.map((m) =>
+            m.id === id ? { ...m, ...data } : m
+          ),
         })),
-      updatePiyushhMsgs: (targetId, newContent) =>
+      updatePiyushhMsgs: (id, data) =>
         set((state) => ({
-          hiteshMsgs: state.hiteshMsgs.map((m) => {
-            if (m.id === targetId) {
-              return {
-                ...m,
-                content:
-                  m.content === "Typing..."
-                    ? newContent
-                    : m.content + newContent,
-                timestamp: new Date().toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }),
-              };
-            }
-            return m;
-          }),
+          piyushMsgs: state.piyushMsgs.map((m) =>
+            m.id === id ? { ...m, ...data } : m
+          ),
         })),
     }),
     {

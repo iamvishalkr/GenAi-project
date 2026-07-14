@@ -4,18 +4,18 @@ import { useStore } from "../zustand/store";
 const Bottombar = () => {
   const { currentPage, setCurrentPage } = useStore();
   const users = [
-    { name: "Hitesh", pageIndex: 0 },
-    { name: "Piyush", pageIndex: 1 },
+    { name: "Hitesh", id: 1 },
+    { name: "Piyush", id: 2 },
   ];
 
   return (
     <div className="lg:hidden fixed bottom-0 left-0 w-full bg-secondary-bg border-t border-border-color h-16 flex items-center justify-around z-20">
       {users.map((user) => {
-        const isActive = currentPage === user.pageIndex;
+        const isActive = currentPage === user.id;
         return (
           <div
             onClick={() => {
-              setCurrentPage(user.pageIndex);
+              setCurrentPage(user.id);
             }}
             key={user.name}
             className={`flex flex-col items-center justify-center flex-1 h-full cursor-pointer transition-colors ${

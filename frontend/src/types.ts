@@ -1,7 +1,14 @@
+type MessageStatus =
+    | "pending"
+    | "streaming"
+    | "complete"
+    | "error";
+
 export interface Message {
-    id: number;
+    id: string;
     content: string;
     role: 'user' | 'assistant';
+    status: MessageStatus;
     timestamp: string;
 }
 

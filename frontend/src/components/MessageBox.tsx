@@ -16,7 +16,25 @@ const MessageBox = ({ msg }: { msg: Message }) => {
         }`}
       >
         <div className="wrap-break-words">
-          <Markdown className="markdown_box">{msg.content}</Markdown>
+          {msg.role === "assistant" ? (
+            <>
+              {msg.status === "pending" && <TypingBubble />}
+
+              {msg.status === "complete" && (
+                <div>
+                  <Markdown className="markdown_box">{msg.content}</Markdown>
+                </div>
+              )}
+
+              {msg.status === "error" && (
+                <div className="text-amber-800">Error: {msg.content}</div>
+              )}
+            </>
+          ) : (
+            <>
+              <Markdown className="markdown_box">{msg.content}</Markdown>
+            </>
+          )}
         </div>
         <span className="text-[9px] text-gray-500 dark:text-gray-400 absolute bottom-1 right-2">
           {msg.timestamp}
@@ -27,3 +45,13 @@ const MessageBox = ({ msg }: { msg: Message }) => {
 };
 
 export default MessageBox;
+
+function TypingBubble() {
+  return (
+    <div className="flex items-center gap-1 py-2 px-3 w-fit rounded-2xl ">
+      <span className="h-2 w-2 rounded-full bg-neutral-600 animate-bounce [animation-delay:-0.3s]" />
+      <span className="h-2 w-2 rounded-full bg-neutral-600 animate-bounce [animation-delay:-0.15s]" />
+      <span className="h-2 w-2 rounded-full bg-neutral-600 animate-bounce" />
+    </div>
+  );
+}
