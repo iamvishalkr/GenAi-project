@@ -28,11 +28,9 @@ export const rateLimit = async (
     return next(); // Skip checks and proceed
   }
 
-  const ip = req.ip || req.headers["x-forwarded-for"];
-  if (!ip || (ip && typeof ip !== "string")) {
-    return res.status(401).json({ error: `cannot find ip`, ip: ip });
-  }
-  const { success, limit, reset, remaining } = await ratelimit.limit(ip);
+  const visitorId = req.headers['x-visitor-id'] || 'no-fingerprint';
+  const ip = req.ip || req.headers["x-forwarded-for"] ||'no-ip';
+  const { success, limit, reset, remaining } = await ratelimit.limit(`${visitorId}:${ip}`);
   const headers = {
     "X-RateLimit-Limit": limit.toString(),
     "X-RateLimit-Remaining": remaining.toString(),
