@@ -26,7 +26,7 @@ const MessageBox = ({ msg }: { msg: Message }) => {
                 </div>
               )}
 
-              {msg.status === "error" && (
+              {msg.status === "failed" && (
                 <div className="text-amber-800">Error: {msg.content}</div>
               )}
             </>

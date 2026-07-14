@@ -24,7 +24,7 @@ export function ChatScreen({
   avatar: string;
   starterMsg: string;
 }) {
-  const { connected } = useStore();
+  const { connected, currentPage } = useStore();
   const [inputValue, setInputValue] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -42,8 +42,9 @@ export function ChatScreen({
     setInputValue("");
 
     // user message
+    const userId = crypto.randomUUID();
     const userMessage: Message = {
-      id: crypto.randomUUID(),
+      id: userId,
       role: "user",
       content: text,
       timestamp: new Date().toLocaleTimeString([], {
@@ -105,9 +106,12 @@ export function ChatScreen({
         status: "complete",
       });
     } catch (error) {
+      updateMessages(userId, {
+        status: "failed",
+      });
       updateMessages(assistantId, {
         content: (error as Error).message,
-        status: "error",
+        status: "failed",
       });
     }
   };
@@ -152,7 +156,11 @@ export function ChatScreen({
                   return;
                 }
                 const sav = JSON.parse(st);
-                sav.state.hiteshMsgs = [];
+                if (currentPage === 1) {
+                  sav.state.hiteshMsgs = [];
+                } else if (currentPage === 2) {
+                  sav.state.piyushMsgs = [];
+                }
                 sessionStorage.setItem(
                   "app-session-storage",
                   JSON.stringify(sav)

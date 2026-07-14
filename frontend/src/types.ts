@@ -2,7 +2,7 @@ type MessageStatus =
     | "pending"
     | "streaming"
     | "complete"
-    | "error";
+    | "failed";
 
 export interface Message {
     id: string;
