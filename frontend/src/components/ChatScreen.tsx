@@ -4,6 +4,7 @@ import MessageBox from "./MessageBox";
 import { useStore } from "../zustand/store";
 import { BrushCleaning, Play } from "lucide-react";
 import GitSvg from "./GitSvg";
+import { getUserFinferPrintId } from "../utils";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
 
@@ -72,10 +73,14 @@ export function ChatScreen({
     addMessages(assistantMessage);
 
     try {
+      const visitorId = await getUserFinferPrintId();
+      console.log({visitorId});
+      
       const res = await fetch(`${backendUrl}/api/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-visitor-id": visitorId || "",
         },
         body: JSON.stringify({
           username,
